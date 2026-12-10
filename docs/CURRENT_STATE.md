@@ -114,6 +114,14 @@ docs/      ARCHITECTURE.md DEVELOPMENT_LOG.md ROADMAP.md CURRENT_STATE.md
    buyruq matni to'liq ko'rsatiladi va bekor qilish mumkin.
 6. Testlar: mock `xdotool` runner, ruxsat qoidalari, GUI oqimi; hujjatlarni yangilash.
 
+## 10a. Git va repo holati
+
+- Remote: `https://github.com/ZafarjonZoidov/linux-ai-assistant.git`, branch `main`.
+- Obyekt formati: **SHA-256** (GitHub repo shu formatda; lokal ham shunga o'tkazilgan).
+- Barcha bosqichlar (PHASE 1–4) commit qilingan va push qilingan.
+- Push: `GIT_ASKPASS` orqali `~/githubtoken.txt` dagi token bilan; token repo ichida yo'q.
+- Keyingi ish: PHASE 5 — Computer Control. Foydalanuvchi «davom et» desa shu yerdan boshlanadi.
+
 ## 11. Oxirgi o'zgargan fayllar
 
 `vision/screenshot.py`, `vision/ocr.py`, `desktop/vision_page.py`,

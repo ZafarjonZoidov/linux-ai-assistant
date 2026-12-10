@@ -209,3 +209,17 @@ PHASE 5: xavfsiz kompyuter boshqaruvi (xdotool, tasdiqlash tizimi).
   (autentifikatsiya token fayldan `GIT_ASKPASS` orqali, tokenni kodda saqlamasdan).
 - Branch `master` → `main` ga o'zgartirildi va `origin/main` ga push qilindi.
 - AGENTS.md ga Git qoidalari va «davom et → PHASE 5» qoidasi qo'shildi.
+
+### Git sozlash tafsilotlari (sessiya 5 davomi)
+- GitHub repozitoriysi SHA-256 formatida ekan; lokal repo SHA-1 edi va push
+  `fatal: the receiving end does not support this repository's hash algorithm`
+  bilan rad etildi.
+- Yechim: tarix `git fast-export` → zaxira `.git` → `git init --object-format=sha256`
+  → `git fast-import` bilan saqlandi. 5 ta bosqich commiti hash'lari yangilandi,
+  mazmuni va xabarlari o'zgarmadi.
+- Remote'da faqat `Initial commit` (README.md) bor edi. `git merge origin/main
+  --allow-unrelated-histories -X ours` bilan birlashtirildi — loyihaning README si saqlandi.
+- Push muvaffaqiyatli: `origin/main` = lokal `HEAD` (`e8baa74`).
+- Token faqat `GIT_ASKPASS` orqali `~/githubtoken.txt` dan o'qildi; URL, config,
+  kod yoki logga yozilmadi. Vaqtinchalik askpass fayli o'chirildi.
+- `git fsck` toza, repo ichida token/kalit/baza fayli yo'q.

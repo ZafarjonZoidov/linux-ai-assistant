@@ -90,6 +90,9 @@ tekshirib, faqat kerakli joyni o'zgartirish; ishlaydigan kodni ko'r-ko'rona alma
 ## 7a. Git qoidalari
 
 - Repozitoriy: `https://github.com/ZafarjonZoidov/linux-ai-assistant.git` (branch `main`).
+- Remote **SHA-256** obyekt formatida. Lokal repo ham SHA-256
+  (`git rev-parse --show-object-format`). Repozitoriyni qayta `git init` qilishda
+  `--object-format=sha256` ko'rsatilishi shart, aks holda push rad etiladi.
 - Har muhim bosqich (PHASE) yakunida **commit** qilinadi, xabar qisqa va aniq bo'ladi.
 - Katta o'zgarishdan oldin `git status` tekshiriladi; ishlaydigan kod saqlanadi.
 - **Hech qachon** token, API kalit, parol, `.env`, baza fayli yoki shaxsiy ma'lumot
