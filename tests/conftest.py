@@ -30,11 +30,12 @@ def qapp():
 def window(qapp, tmp_path):
     from core.config import SettingsStore
     from desktop.main_window import MainWindow
-    from tests.fakes import FakeEngine, wait_for
+    from tests.fakes import FakeEngine, make_memory, wait_for
 
     win = MainWindow(
         settings_store=SettingsStore(tmp_path / "settings.json"),
         ai_engine=FakeEngine(),
+        memory=make_memory(tmp_path),
     )
     yield win
     # Worker tugashini kutmasdan oynani yopish QThread crashiga olib keladi.

@@ -40,6 +40,7 @@ QFrame#sidebar {{
     background: {PANEL};
     border-right: 1px solid {BORDER};
 }}
+QWidget#recentBox {{ background: transparent; }}
 QLabel#logo {{ font-size: 17px; font-weight: bold; color: {ACCENT_SOFT}; }}
 QLabel#title {{ font-size: 22px; font-weight: bold; color: {TEXT}; }}
 QLabel#subtitle {{ color: {MUTED}; font-size: 12px; }}
@@ -93,6 +94,17 @@ QPushButton#nav:checked {{
 }}
 
 QPushButton#secondary {{ background: {PANEL_ALT}; color: #d5d8e5; }}
+
+QPushButton#recent {{
+    background: transparent;
+    color: #c4c9d8;
+    text-align: left;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: normal;
+    border-radius: 6px;
+}}
+QPushButton#recent:hover {{ background: {PANEL_ALT}; color: {TEXT}; }}
 
 QLineEdit, QComboBox, QPlainTextEdit {{
     background: {PANEL_ALT};

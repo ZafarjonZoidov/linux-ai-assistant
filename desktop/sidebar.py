@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import (
     QButtonGroup,
     QFrame,
     QLabel,
     QPushButton,
     QVBoxLayout,
+    QWidget,
 )
 
 from core.config import APP_VERSION, PHASE
@@ -30,6 +32,7 @@ class Sidebar(QFrame):
 
     page_selected = Signal(str)
     new_conversation_requested = Signal()
+    conversation_selected = Signal(str)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -66,6 +69,20 @@ class Sidebar(QFrame):
             self._buttons[page_id] = button
             layout.addWidget(button)
 
+        layout.addSpacing(14)
+        self._recent_title = QLabel("SO'NGGI SUHBATLAR")
+        self._recent_title.setStyleSheet("font-size: 10px; color: #6b7285;")
+        self._recent_title.hide()
+        layout.addWidget(self._recent_title)
+
+        self._recent_container = QWidget()
+        self._recent_container.setObjectName("recentBox")
+        self._recent_layout = QVBoxLayout(self._recent_container)
+        self._recent_layout.setContentsMargins(0, 0, 0, 0)
+        self._recent_layout.setSpacing(2)
+        self._recent_container.hide()
+        layout.addWidget(self._recent_container)
+
         layout.addStretch(1)
 
         self.connection_label = QLabel("●  AI ULANMAGAN")
@@ -82,6 +99,28 @@ class Sidebar(QFrame):
         button = self._buttons.get(page_id)
         if button is not None:
             button.setChecked(True)
+
+    def set_recent_conversations(self, items: list[tuple[str, str]]) -> None:
+        """Oxirgi suhbatlar ro'yxatini yangilaydi: (conversation_id, title)."""
+        while self._recent_layout.count():
+            item = self._recent_layout.takeAt(0)
+            widget = item.widget()
+            if widget is not None:
+                widget.deleteLater()
+
+        metrics = QFontMetrics(self.font())
+        for conversation_id, title in items[:4]:
+            button = QPushButton(metrics.elidedText(title, Qt.TextElideMode.ElideRight, 150))
+            button.setObjectName("recent")
+            button.setToolTip(title)
+            button.clicked.connect(
+                lambda _=False, cid=conversation_id: self.conversation_selected.emit(cid)
+            )
+            self._recent_layout.addWidget(button)
+
+        has_items = bool(items)
+        self._recent_title.setVisible(has_items)
+        self._recent_container.setVisible(has_items)
 
     def set_connection_state(self, connected: bool, model: str = "") -> None:
         if connected:

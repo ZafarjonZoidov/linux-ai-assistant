@@ -4,8 +4,19 @@ from __future__ import annotations
 
 import time
 
+from core.memory import MemoryService
 from core.model_manager import ModelManager
 from core.provider_interface import ProviderError
+from storage.conversation_store import ConversationStore
+from storage.database import Database
+
+
+def make_memory(tmp_path, enabled: bool = True) -> MemoryService:
+    """Har test uchun alohida vaqtinchalik SQLite bazasi."""
+    return MemoryService(
+        ConversationStore(Database(tmp_path / "test.db")),
+        enabled=enabled,
+    )
 
 
 class FakeEngine:

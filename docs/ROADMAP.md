@@ -23,10 +23,12 @@ Belgilar: `[x]` bajarildi · `[~]` qisman · `[ ]` rejalashtirilgan
 - [ ] Haqiqiy streaming (CLI qo'llamaguncha mumkin emas)
 - [ ] Tools imkoniyatini tekshirish (PHASE 5/7 da kerak)
 
-## PHASE 3 — Memory
-- [ ] SQLite sxemasi va migratsiya
-- [ ] Suhbatlarni saqlash/tiklash, tarix ro'yxati
-- [ ] O'chirish boshqaruvi, maxfiy ma'lumot filtri
+## PHASE 3 — Memory — TAYYOR
+- [x] SQLite sxemasi va migratsiya (`user_version`)
+- [x] Suhbatlarni saqlash/tiklash, tarix ro'yxati (Memory sahifasi + sidebar)
+- [x] O'chirish boshqaruvi (tasdiqlash bilan), maxfiy ma'lumot filtri
+- [x] `save_history` sozlamasiga rioya qilish
+- [ ] Suhbatni qidirish, nomini o'zgartirish, eksport (kelajakda)
 
 ## PHASE 4 — Screen Vision
 - [ ] Skrinshot va oldindan ko'rish

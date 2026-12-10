@@ -80,9 +80,31 @@ promptga qo'shiladi (stateless). PHASE 3 da bu ro'yxat SQLite dan tiklanadi.
 
 ## Saqlash
 
-- PHASE 1: `data/settings.json` (atomik yozish, buzilgan faylga chidamli).
-- PHASE 3: `data/assistant.db` (SQLite: conversations, messages, tasks, preferences).
-  Sxema migratsiyalari `storage/database.py` da versiyalanadi.
+- `data/settings.json` — foydalanuvchi sozlamalari (atomik yozish, buzilgan faylga
+  chidamli). Kalit/token saqlanmaydi.
+- `data/assistant.db` — SQLite:
+  - `conversations(id, title, created_at, updated_at)`
+  - `messages(id, conversation_id → conversations, role, content, created_at)`
+  - `PRAGMA foreign_keys=ON`, `ON DELETE CASCADE`, indekslar.
+  - Sxema versiyasi `PRAGMA user_version` (SCHEMA_VERSION=1); yangiroq bazani
+    ochish rad etiladi.
+- Yozish qatlami `core/memory.py` orqali: sanitizatsiya, `save_history` hurmati.
+- Hozircha `tasks` jadvali yo'q — PHASE 7 da qo'shiladi.
+
+## Xotira oqimi
+
+```
+Chat xabari → MainWindow
+  → MemoryService.begin() (birinchi xabarda suhbat yaratiladi)
+  → MemoryService.remember(user) → sanitize → SQLite
+  → AI javobi → MemoryService.remember(assistant)
+  → refresh_memory() → MemoryPage + sidebar recents
+
+Suhbatni ochish: MemoryPage/Sidebar → MainWindow.open_conversation
+  → MemoryService.load() → Message ro'yxati → chat bubble'lari
+```
+
+`MemoryService` faqat UI threadda ishlaydi; AI worker bazaga tegmaydi.
 
 ## Testlash strategiyasi
 

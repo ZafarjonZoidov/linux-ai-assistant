@@ -102,7 +102,9 @@ Hujjatga ko'r-ko'rona ishonilmaydi.
 
 ## 9. Joriy bosqich
 
-**PHASE 2 — AI integratsiyasi (tayyor).** Chat haqiqiy bepul model bilan ishlaydi
-(OpenCode CLI, `--format json`, `QThread` worker). Imkoniyatlar faqat sinovdan
-o'tgan modellar uchun tasdiqlanadi. Keyingi vazifa: PHASE 3 — SQLite xotira va
-suhbat tarixi. Batafsil: `docs/CURRENT_STATE.md`.
+**PHASE 3 — Memory (tayyor).** Chat haqiqiy bepul model bilan ishlaydi va suhbatlar
+SQLite da saqlanadi, tiklanadi, o'chiriladi. Keyingi vazifa: PHASE 4 — skrinshot,
+OCR va vision model integratsiyasi. Batafsil: `docs/CURRENT_STATE.md`.
+
+Ma'lumotlar: `data/assistant.db` — hech qachon git'ga qo'shilmaydi va commit
+qilinmaydi. Maxfiy ma'lumot (parol, token) bazaga ham yozilmaydi.

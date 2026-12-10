@@ -1,7 +1,7 @@
 # Linux AI Assistant
 
 Kali Linux (XFCE, X11) uchun zamonaviy ish stoli AI yordamchisi. Loyiha bosqichma-bosqich
-qurilmoqda — hozir **PHASE 2 (AI integratsiyasi)** tayyor.
+qurilmoqda — hozir **PHASE 3 (xotira)** tayyor.
 
 ## Hozir ishlaydigan narsalar
 
@@ -11,13 +11,17 @@ qurilmoqda — hozir **PHASE 2 (AI integratsiyasi)** tayyor.
 - Haqiqiy AI javoblari: OpenCode CLI orqali bepul model (API kalitsiz), worker threadda.
 - Model tanlash (header yoki Settings), imkoniyatlar ko'rsatkichi.
 - Xatolar chatda tushunarli ko'rsatiladi (model yo'q, timeout, CLI yo'q).
+- Suhbatlar SQLite bazasida saqlanadi (`data/assistant.db`), qayta ochilganda tiklanadi.
+- Memory sahifasida suhbatlarni ko'rish, ochish va o'chirish; sidebar'da oxirgi suhbatlar.
+- Parol/token/API kalitlar bazaga yozilmaydi (filtrlanadi); tarixni Settings'dan o'chirish mumkin.
 - Javoblar markdown bilan chiqadi; GUI bloklanmaydi.
-- 36 ta avtomatik test o'tadi.
+- 55 ta avtomatik test o'tadi.
 
 ## Hali yo'q (keyingi bosqichlar)
 
-- Suhbat tarixi bazasi (PHASE 3), ekran tahlili (PHASE 4),
-  sichqoncha/klaviatura boshqaruvi (PHASE 5), ovoz (PHASE 6), agentlar (PHASE 7).
+- Ekran tahlili (PHASE 4), sichqoncha/klaviatura boshqaruvi (PHASE 5), ovoz (PHASE 6),
+  agentlar (PHASE 7).
+- Suhbatni qidirish, nomini o'zgartirish, eksport qilish.
 - Streaming javob (CLI hozircha bitta to'liq javob qaytaradi).
 
 ## AI qanday ishlaydi
@@ -38,6 +42,9 @@ Tekshirilgan bepul modellar (2026-12-10):
 cd ~/linux-ai-assistant
 .venv/bin/python app.py
 ```
+
+Suhbatlar `data/assistant.db` da saqlanadi. Bazani tozalash uchun shu faylni
+o'chirish kifoya (ilova keyingi ochilishda yangisini yaratadi).
 
 Agar PySide6 topilmasa:
 
@@ -62,7 +69,7 @@ desktop/            PySide6 interfeys (tema, sidebar, chat, sahifalar)
 vision/             skrinshot/OCR (PHASE 4)
 control/            xdotool boshqaruvi (PHASE 5)
 voice/              STT/TTS (PHASE 6)
-storage/            SQLite (PHASE 3)
+storage/            SQLite: baza va suhbat store
 tests/              pytest testlari
 data/               sozlamalar va foydalanuvchi ma'lumotlari (git'ga kirmaydi)
 docs/               arxitektura, jurnal, roadmap, joriy holat

@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from core.config import SettingsStore
 from desktop.main_window import MainWindow
-from tests.fakes import FakeEngine, wait_for
+from tests.fakes import FakeEngine, make_memory, wait_for
 
 
 def make_window(tmp_path, engine: FakeEngine) -> MainWindow:
     return MainWindow(
         settings_store=SettingsStore(tmp_path / "s.json"),
         ai_engine=engine,
+        memory=make_memory(tmp_path),
     )
 
 

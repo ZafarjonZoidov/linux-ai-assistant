@@ -117,22 +117,6 @@ class AgentsPage(PlaceholderPage):
         )
 
 
-class MemoryPage(PlaceholderPage):
-    def __init__(self, parent=None) -> None:
-        super().__init__(
-            "Memory",
-            "Suhbatlar tarixi, foydalanuvchi afzalliklari va vazifalar tarixi.",
-            (
-                "SQLite bazasida suhbatlarni saqlash",
-                "Eski suhbatni davom ettirish",
-                "Saqlangan suhbatlarni ko'rish va o'chirish",
-                "Maxfiy ma'lumotlarni saqlamaslik",
-            ),
-            "PHASE 3 — Memory",
-            parent,
-        )
-
-
 class AutomationPage(PlaceholderPage):
     def __init__(self, parent=None) -> None:
         super().__init__(

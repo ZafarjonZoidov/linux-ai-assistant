@@ -117,3 +117,42 @@ PHASE 2: OpenCode CLI imkoniyatlarini aniqlash va provider interfeysini qurish.
 
 ### Keyingi qadam
 PHASE 3: SQLite asosidagi xotira va suhbat tarixi.
+
+## 2026-12-10 — Sessiya 3: PHASE 3 (Memory)
+
+### Qo'shilgan modullar
+- `storage/database.py` — SQLite ulanishi, `PRAGMA user_version` migratsiyasi,
+  `conversations` + `messages` jadvallari, FK cascade, indekslar.
+  Yangiroq sxemali bazani ochish `RuntimeError` bilan rad etiladi.
+- `storage/conversation_store.py` — suhbat/xabar CRUD, ro'yxat (xabar soni bilan),
+  vaqt bo'yicha tartib (`updated_at DESC, rowid DESC`), cascade delete.
+- `core/memory.py` — `MemoryService` + `sanitize()` + `make_title()`.
+- `desktop/memory_page.py` — suhbatlar ro'yxati, ochish/o'chirish/yangilash.
+- Sidebar'da oxirgi 4 suhbat; MainWindow'da saqlash, tiklash, tasdiqlash bilan o'chirish.
+
+### Xatti-harakat
+- Birinchi xabar yuborilganda suhbat yaratiladi, sarlavha birinchi xabardan olinadi.
+- AI javobi kelgach bazaga yoziladi va ro'yxat yangilanadi.
+- `save_history` o'chirilganda bazaga yozilmaydi; joriy sessiya konteksti saqlanadi.
+- Parol/token/API kalit/private key bloklari yozishdan oldin almashtiriladi.
+
+### Topilgan va tuzatilgan xatolar
+1. **Sidebar'dagi "so'nggi suhbatlar" konteyneri qora to'rtburchak bo'lib ko'rinardi.**
+   Sabab: oddiy `QWidget` global `QWidget { background: BG }` qoidasiga tushgan.
+   Tuzatish: `QWidget#recentBox { background: transparent; }`.
+2. **Inline `setStyleSheet` nav uslubini buzardi.** Tuzatish: `QPushButton#recent`
+   qoidasi mavzuga qo'shildi, inline uslub olib tashlandi.
+3. **Bir sekundda yaratilgan suhbatlar tartibi beqaror edi.** Tuzatish:
+   `ORDER BY updated_at DESC, rowid DESC`.
+4. **Testlar haqiqiy `data/assistant.db` ga yozishi mumkin edi.** Tuzatish:
+   `tests/fakes.make_memory()` va barcha testlarda vaqtinchalik baza.
+
+### Tekshiruv natijalari
+- `compileall` — OK.
+- `pytest -q` — **55 passed**.
+- Real AI + SQLite: saqlash → qayta ochish → tiklash → o'chirish zanjiri ishladi
+  (`2 xabar` → ro'yxatda 1 → `['user','assistant']` → 0).
+- Memory sahifasi va sidebar skrinshot orqali tekshirildi.
+
+### Keyingi qadam
+PHASE 4: skrinshot, OCR va vision model integratsiyasi.

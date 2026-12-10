@@ -47,8 +47,13 @@ def test_new_conversation_clears_chat(window):
 def test_settings_save_persists_to_disk(qapp, tmp_path):
     path = tmp_path / "settings.json"
     from desktop.main_window import MainWindow
+    from tests.fakes import FakeEngine, make_memory
 
-    win = MainWindow(settings_store=SettingsStore(path))
+    win = MainWindow(
+        settings_store=SettingsStore(path),
+        ai_engine=FakeEngine(),
+        memory=make_memory(tmp_path),
+    )
     win.show_page("settings")
     win.settings_page.model_combo.setCurrentText("test/model-free")
     win.settings_page.save()
@@ -62,8 +67,13 @@ def test_settings_save_persists_to_disk(qapp, tmp_path):
 def test_header_model_change_persists(qapp, tmp_path):
     path = tmp_path / "settings.json"
     from desktop.main_window import MainWindow
+    from tests.fakes import FakeEngine, make_memory
 
-    win = MainWindow(settings_store=SettingsStore(path))
+    win = MainWindow(
+        settings_store=SettingsStore(path),
+        ai_engine=FakeEngine(),
+        memory=make_memory(tmp_path),
+    )
     win.header_model_combo.setCurrentText("opencode/big-pickle")
     win._on_header_model_changed()
     assert SettingsStore(path).load().model == "opencode/big-pickle"

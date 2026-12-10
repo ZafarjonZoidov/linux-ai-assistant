@@ -1,6 +1,7 @@
-"""Asosiy oyna: sidebar + sahifalar, AI javoblari va sozlamalar bilan bog'lash.
+"""Asosiy oyna: sidebar + sahifalar, AI javoblari, xotira va sozlamalar.
 
 AI so'rovi `AiWorker` (QThread) da bajariladi — GUI hech qachon muzlamaydi.
+Suhbatlar SQLite da saqlanadi (PHASE 3) va Memory sahifasidan tiklanadi.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMainWindow,
+    QMessageBox,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -18,18 +20,21 @@ from PySide6.QtWidgets import (
 
 from core.ai_engine import AiEngine
 from core.config import APP_NAME, APP_VERSION, SUGGESTED_MODELS, Settings, SettingsStore
+from core.memory import MemoryService
 from core.provider_interface import Message
 from desktop.ai_worker import AiWorker
 from desktop.chat_widget import ChatWidget
+from desktop.memory_page import MemoryPage
 from desktop.pages import (
     AgentsPage,
     AutomationPage,
     ControlPage,
-    MemoryPage,
     ScreenVisionPage,
 )
 from desktop.settings_page import SettingsPage
 from desktop.sidebar import Sidebar
+from storage.conversation_store import ConversationStore
+from storage.database import Database
 
 PAGE_TITLES: dict[str, tuple[str, str]] = {
     "chat": ("Your AI Assistant", "Linux uchun aqlli yordamchi"),
@@ -47,13 +52,18 @@ class MainWindow(QMainWindow):
         self,
         settings_store: SettingsStore | None = None,
         ai_engine: AiEngine | None = None,
+        memory: MemoryService | None = None,
         parent=None,
     ) -> None:
         super().__init__(parent)
         self._store = settings_store or SettingsStore()
         self.settings: Settings = self._store.load()
         self.ai_engine = ai_engine or AiEngine()
+        self.memory = memory or MemoryService(
+            ConversationStore(Database()), enabled=self.settings.save_history
+        )
         self._history: list[Message] = []
+        self._conversation_id: str | None = None
         self._worker: AiWorker | None = None
         self._ai_connected = False
 
@@ -70,12 +80,14 @@ class MainWindow(QMainWindow):
         self.sidebar = Sidebar()
         self.sidebar.page_selected.connect(self.show_page)
         self.sidebar.new_conversation_requested.connect(self.new_conversation)
+        self.sidebar.conversation_selected.connect(self.open_conversation)
         layout.addWidget(self.sidebar)
 
         self.pages = QStackedWidget()
         layout.addWidget(self.pages, 1)
 
         self.chat_page, self.chat = self._build_chat_page()
+
         self.settings_page = SettingsPage(
             self.settings,
             settings_path=str(self._store.path),
@@ -83,13 +95,18 @@ class MainWindow(QMainWindow):
         )
         self.settings_page.settings_saved.connect(self._on_settings_saved)
 
+        self.memory_page = MemoryPage()
+        self.memory_page.open_requested.connect(self.open_conversation)
+        self.memory_page.delete_requested.connect(self.delete_conversation)
+        self.memory_page.refresh_requested.connect(self.refresh_memory)
+
         # Sahifalar faqat bir marta yaratiladi va QStackedWidget ga qo'shiladi.
         self._page_widgets: dict[str, QWidget] = {
             "chat": self.chat_page,
             "vision": ScreenVisionPage(),
             "control": ControlPage(),
             "agents": AgentsPage(),
-            "memory": MemoryPage(),
+            "memory": self.memory_page,
             "automation": AutomationPage(),
             "settings": self.settings_page,
         }
@@ -98,6 +115,7 @@ class MainWindow(QMainWindow):
 
         self.show_page("chat")
         self._sync_connection_state()
+        self.refresh_memory()
 
     # --- Sahifalar ------------------------------------------------------
     def _page_widget(self, page_id: str) -> QWidget:
@@ -156,8 +174,10 @@ class MainWindow(QMainWindow):
         if page_id == "chat":
             self.title_label.setText(PAGE_TITLES["chat"][0])
             self.subtitle_label.setText(PAGE_TITLES["chat"][1])
-        if page_id == "settings":
+        elif page_id == "settings":
             self.settings_page.set_settings(self.settings)
+        elif page_id == "memory":
+            self.refresh_memory()
 
     # --- Chat va AI -----------------------------------------------------
     def _on_message_submitted(self, text: str) -> None:
@@ -168,6 +188,10 @@ class MainWindow(QMainWindow):
         if availability_error:
             self.chat.add_assistant_message(f"⚠ {availability_error}")
             return
+
+        if self.memory.enabled and self._conversation_id is None:
+            self._conversation_id = self.memory.begin(text)
+        self.memory.remember(self._conversation_id, "user", text)
 
         self._history.append(Message("user", text))
         messages = list(self._history)
@@ -183,9 +207,11 @@ class MainWindow(QMainWindow):
 
     def _on_ai_success(self, answer: str) -> None:
         self._history.append(Message("assistant", answer))
+        self.memory.remember(self._conversation_id, "assistant", answer)
         self.chat.add_assistant_message(answer)
         self._ai_connected = True
         self._sync_connection_state()
+        self.refresh_memory()
 
     def _on_ai_failure(self, message: str) -> None:
         # Xato yashirilmaydi: chatda tushunarli matn, terminalda to'liq iz.
@@ -214,15 +240,65 @@ class MainWindow(QMainWindow):
         if self._worker is not None and self._worker.isRunning():
             return
         self._history.clear()
+        self._conversation_id = None
         self.chat.clear()
         self.show_page("chat")
+
+    # --- Xotira ---------------------------------------------------------
+    def refresh_memory(self) -> None:
+        conversations = self.memory.conversations()
+        self.memory_page.set_conversations(conversations)
+        self.sidebar.set_recent_conversations(
+            [(c.id, c.title) for c in conversations[:4]]
+        )
+
+    def open_conversation(self, conversation_id: str) -> None:
+        if self._worker is not None and self._worker.isRunning():
+            return
+        messages = self.memory.load(conversation_id)
+        if not messages:
+            self.memory_page.status.setText("Bu suhbatda xabar topilmadi.")
+            return
+
+        self._history = list(messages)
+        self._conversation_id = conversation_id
+        self.chat.clear()
+        for message in messages:
+            if message.role == "user":
+                self.chat.add_user_message(message.content)
+            elif message.role == "assistant":
+                self.chat.add_assistant_message(message.content)
+        self.show_page("chat")
+
+    def delete_conversation(self, conversation_id: str, confirm: bool = True) -> None:
+        if confirm:
+            answer = QMessageBox.question(
+                self,
+                "Suhbatni o'chirish",
+                "Bu suhbat bazadan butunlay o'chiriladi. Davom etasizmi?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        deleted = self.memory.delete(conversation_id)
+        if self._conversation_id == conversation_id:
+            self._conversation_id = None
+            self._history.clear()
+            self.chat.clear()
+        self.refresh_memory()
+        self.memory_page.status.setText(
+            "Suhbat o'chirildi." if deleted else "Suhbat topilmadi."
+        )
 
     # --- Sozlamalar -----------------------------------------------------
     def _on_settings_saved(self, settings: Settings) -> None:
         self.settings = settings
+        self.memory.enabled = settings.save_history
         self._store.save(settings)
         self.header_model_combo.setCurrentText(settings.model)
         self._sync_connection_state()
+        self.refresh_memory()
 
     def _on_header_model_changed(self) -> None:
         model = self.header_model_combo.currentText().strip()
