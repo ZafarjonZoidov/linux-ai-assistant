@@ -1,0 +1,51 @@
+# ROADMAP — Linux AI Assistant
+
+Belgilar: `[x]` bajarildi · `[~]` qisman · `[ ]` rejalashtirilgan
+
+## PHASE 1 — Foundation — TAYYOR
+- [x] Muhitni tekshirish (Python 3.14, PySide6 6.12, CLI vositalar)
+- [x] `AGENTS.md` va hujjatlar tizimi
+- [x] Modulli papka tuzilishi
+- [x] Ishlaydigan PySide6 interfeys (sidebar, chat, 7 bo'lim)
+- [x] Sozlamalar tizimi (`data/settings.json`)
+- [x] Avtomatik testlar (14 ta, offscreen)
+- [x] Haqiqiy ekranda ishga tushirish va vizual tekshirish
+
+## PHASE 2 — AI integratsiyasi — KEYINGI
+- [ ] OpenCode CLI haqiqiy imkoniyatlarini tekshirish (`--help`, `run`, JSON/stream format)
+- [ ] Bepul model bilan real so'rov sinovi
+- [ ] `core/provider_interface.py` (text/stream/capabilities)
+- [ ] `core/ai_engine.py` + `core/model_manager.py`
+- [ ] `QThread` worker: GUI bloklanmaydi
+- [ ] Model tanlash Settings va headerdan ishlaydi
+- [ ] Xatolarni tushunarli ko'rsatish (timeout, model yo'q, tarmoq)
+- [ ] Mock testlar
+
+## PHASE 3 — Memory
+- [ ] SQLite sxemasi va migratsiya
+- [ ] Suhbatlarni saqlash/tiklash, tarix ro'yxati
+- [ ] O'chirish boshqaruvi, maxfiy ma'lumot filtri
+
+## PHASE 4 — Screen Vision
+- [ ] Skrinshot va oldindan ko'rish
+- [ ] OCR (`tesseract` o'rnatilishi kerak)
+- [ ] Vision model bilan tahlil (imkoniyat tekshirilgach)
+- [ ] Vizual yo'naltirish
+
+## PHASE 5 — Computer Control
+- [ ] `xdotool` orqali sichqoncha/klaviatura
+- [ ] Oyna boshqaruvi, dastur ishga tushirish
+- [ ] Tasdiqlash oqimi va buyruq ko'rsatish
+
+## PHASE 6 — Voice
+- [ ] Mikrofon va STT (uz/ru/en)
+- [ ] TTS
+- [ ] Ovozli buyruqlar
+
+## PHASE 7 — AI Agents
+- [ ] Vazifa rejalashtirish, vositalar, progress
+- [ ] Xatodan tiklash, foydalanuvchi tasdig'i
+
+## PHASE 8 — Final product
+- [ ] UI sayqal, unumdorlik, xavfsizlik auditi
+- [ ] Integratsion testlar, paketlash, o'rnatish yo'riqnomasi

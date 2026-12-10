@@ -1,0 +1,74 @@
+# DEVELOPMENT LOG
+
+## 2026-12-10 — Sessiya 1: PHASE 1 (Foundation)
+
+### Boshlang'ich holat
+Loyihada faqat `app.py` (taxminan 150 qatorlik demo PySide6 oynasi) mavjud edi.
+Git yo'q, hujjat yo'q, test yo'q. `.venv` (Python 3.14.10) va PySide6 6.12.1 tayyor.
+
+### Muhit tekshiruvi
+- Python 3.14.10, PySide6 6.12.1 (+Addons/WebEngine) — ishlaydi.
+- `opencode` CLI: `/home/server/.opencode/bin/opencode` mavjud.
+- `xdotool`, `scrot` mavjud; `tesseract` **yo'q** (PHASE 4 da kerak).
+- `DISPLAY=:0.0` faol (X11).
+
+### Qilingan ishlar
+1. `core/config.py` — `Settings` + `SettingsStore` (atomik JSON, buzilgan faylga chidamli).
+2. `desktop/theme.py` — yagona qorong'i mavzu, palitra konstantalari, combo o'q ikonkasi.
+3. `desktop/sidebar.py` — 7 bo'limli navigatsiya, yangi suhbat, ulanish holati.
+4. `desktop/chat_widget.py` — xabar bubble'lari (avtomatik kenglik), kiritish paneli.
+5. `desktop/pages.py` — kelajak bo'limlari uchun halol "placeholder" sahifalar.
+6. `desktop/settings_page.py` — model/til/xavfsizlik sozlamalari, skroll, saqlash.
+7. `desktop/main_window.py` — sidebar + QStackedWidget, model sinxronizatsiyasi.
+8. `app.py` — yangi arxitekturaga o'tildi, xatolar yashirilmaydi.
+9. `tests/` — `test_config.py` (5) + `test_ui_smoke.py` (9), offscreen.
+10. Hujjatlar: `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `ROADMAP.md`,
+    `CURRENT_STATE.md`, `DEVELOPMENT_LOG.md`, `requirements*.txt`, `.gitignore`.
+
+### Topilgan va tuzatilgan xatolar
+
+**1. Testlar cheksiz osilib qoldi (hang).**
+- Joy: `desktop/chat_widget.py` → `ChatWidget.clear()`.
+- Sabab: `empty_state` layoutning 0-indeksida turardi; sikl uni olib yana 0-indeksga
+  qo'yardi, `count()` o'zgarmasdi → cheksiz sikl.
+- Tuzatish: oxiridan 1-indeksgacha olib tashlash; `empty_state` joyida qoladi.
+  Qo'shimcha: `clear()` matn maydonini ham tozalaydi.
+
+**2. "Yangi suhbat" dan keyin welcome matni ko'rinmasligi.**
+- Sabab: `isVisible()` oyna ko'rsatilmaganda `False` qaytaradi.
+- Tuzatish: `isHidden()` ishlatiladi (holatni, ko'rinishni emas, tekshiradi).
+
+**3. Sahifalar har safar qayta yaratilardi.**
+- Joy: `desktop/main_window.py` → `_page_widget()`.
+- Muammo: `QStackedWidget.setCurrentWidget()` stekda yo'q yangi widgetga o'tmasdi.
+- Tuzatish: barcha sahifalar `__init__` da bir marta yaratilib, lug'atda saqlanadi.
+
+**4. Sozlamalar sahifasi oyna chetiga yopishib qolgan va pastda kesilgan.**
+- Sabab: layout margin yo'q; kontent balandligi minimal oyna balandligidan katta.
+- Tuzatish: `QScrollArea` + `(28, 22, 28, 20)` margin. "Sozlamalar fayli" yo'li endi ko'rsatiladi.
+
+**5. Label fonlari panel fonini to'sib, qora to'rtburchaklar ko'rinardi.**
+- Sabab: `QWidget { background: BG }` barcha `QLabel`/`QCheckBox` ga tegishli edi.
+- Tuzatish: QSS da `QLabel { background: transparent; }`, `QCheckBox` uchun ham shaffof fon.
+
+**6. Bubble'lar juda tor, matn noqulay o'ralardi.**
+- Tuzatish: `QFontMetrics` bilan bir qatorli kenglik o'lchanadi, 200–620 px oralig'ida
+  qat'iy kenglik beriladi.
+
+**7. Combo box o'q belgisi ko'rinmasdi / qora kvadrat edi.**
+- Tuzatish: `drop-down` shaffof, `desktop/assets/arrow_down.svg` ikonka ulandi.
+
+### Test natijalari
+- `python -m compileall app.py core desktop vision control voice storage tests` — OK.
+- `python -m pytest tests -q` — **14 passed**, 0 failed.
+- Dastur `DISPLAY=:0.0` da ishga tushdi; `xdotool search --name "Linux AI Assistant"`
+  oynani topdi. Chat va Settings sahifalari screenshot orqali vizual tekshirildi.
+
+### Qarorlar
+- PHASE 1 da AI ulanmaydi — sun'iy "ishlayapti" degan taassurot berilmaydi.
+- Model ro'yxati faqat taklif; Settings sahifasida tekshirilmaganligi yozilgan.
+- `core/` Qt import qilmaydi (kelajakda testlash uchun).
+- Sozlamalar JSON'da (PHASE 3 da SQLite'ga ko'chiriladi).
+
+### Keyingi qadam
+PHASE 2: OpenCode CLI imkoniyatlarini aniqlash va provider interfeysini qurish.

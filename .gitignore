@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environment
+.venv/
+
+# Foydalanuvchi ma'lumotlari (maxfiy bo'lishi mumkin)
+data/*
+!data/.gitkeep
+
+# Loglar va muhit
+*.log
+.env
+.env.*
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Screenshot / test natijalari
+.pytest_cache/
+htmlcov/
+.coverage
