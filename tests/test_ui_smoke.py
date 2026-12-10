@@ -23,6 +23,9 @@ def test_sending_message_adds_two_bubbles(window):
     window.chat.input.setText("Salom")
     window.chat.submit()
     assert window.chat.input.text() == ""
+    from tests.fakes import wait_for
+
+    assert wait_for(lambda: window._worker is None)
     assert window.chat._messages.count() == before + 2
 
 

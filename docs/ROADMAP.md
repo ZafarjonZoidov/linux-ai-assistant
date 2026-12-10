@@ -11,15 +11,17 @@ Belgilar: `[x]` bajarildi · `[~]` qisman · `[ ]` rejalashtirilgan
 - [x] Avtomatik testlar (14 ta, offscreen)
 - [x] Haqiqiy ekranda ishga tushirish va vizual tekshirish
 
-## PHASE 2 — AI integratsiyasi — KEYINGI
-- [ ] OpenCode CLI haqiqiy imkoniyatlarini tekshirish (`--help`, `run`, JSON/stream format)
-- [ ] Bepul model bilan real so'rov sinovi
-- [ ] `core/provider_interface.py` (text/stream/capabilities)
-- [ ] `core/ai_engine.py` + `core/model_manager.py`
-- [ ] `QThread` worker: GUI bloklanmaydi
-- [ ] Model tanlash Settings va headerdan ishlaydi
-- [ ] Xatolarni tushunarli ko'rsatish (timeout, model yo'q, tarmoq)
-- [ ] Mock testlar
+## PHASE 2 — AI integratsiyasi — TAYYOR
+- [x] OpenCode CLI haqiqiy imkoniyatlarini tekshirish (`run`, `--format json`, `--file`)
+- [x] Bepul model bilan real so'rov sinovi (deepseek matn, nemotron vision)
+- [x] `core/provider_interface.py` (text/capabilities; streaming CLI da yo'q)
+- [x] `core/ai_engine.py` + `core/model_manager.py`
+- [x] `QThread` worker: GUI bloklanmaydi
+- [x] Model tanlash Settings va headerdan ishlaydi
+- [x] Xatolarni tushunarli ko'rsatish (timeout, model yo'q, CLI yo'q)
+- [x] Mock testlar (36 ta test)
+- [ ] Haqiqiy streaming (CLI qo'llamaguncha mumkin emas)
+- [ ] Tools imkoniyatini tekshirish (PHASE 5/7 da kerak)
 
 ## PHASE 3 — Memory
 - [ ] SQLite sxemasi va migratsiya

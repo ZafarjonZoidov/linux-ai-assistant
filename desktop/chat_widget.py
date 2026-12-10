@@ -50,6 +50,9 @@ class MessageBubble(QFrame):
         body = QLabel(text)
         body.setWordWrap(True)
         body.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        if not is_user:
+            # Assistant javoblari markdown (qalin matn, ro'yxat, kod) bilan chiqadi.
+            body.setTextFormat(Qt.TextFormat.MarkdownText)
         layout.addWidget(body)
 
         # Qisqa xabar ham, uzun xabar ham o'qish uchun qulay kenglikda bo'lsin.
@@ -149,6 +152,15 @@ class ChatWidget(QWidget):
         self._append_widget(wrapper)
 
     # --- Yuborish -------------------------------------------------------
+    def set_busy(self, busy: bool) -> None:
+        """AI javobi kutilayotganda kiritishni vaqtincha bloklaydi."""
+        self.input.setEnabled(not busy)
+        self.send_button.setEnabled(not busy)
+        self.send_button.setText("Kutilmoqda..." if busy else "Yuborish  ➤")
+        self.input.setPlaceholderText(
+            "AI javob bermoqda..." if busy else "Xabar yozing yoki savol bering..."
+        )
+
     def submit(self) -> None:
         text = self.input.text().strip()
         if not text:

@@ -1,20 +1,36 @@
 # Linux AI Assistant
 
 Kali Linux (XFCE, X11) uchun zamonaviy ish stoli AI yordamchisi. Loyiha bosqichma-bosqich
-qurilmoqda — hozir **PHASE 1 (poydevor)** tayyor.
+qurilmoqda — hozir **PHASE 2 (AI integratsiyasi)** tayyor.
 
 ## Hozir ishlaydigan narsalar
 
 - Professional qorong'i (dark) interfeys: sidebar, chat, model tanlash, holat ko'rsatkichlari.
 - 7 bo'lim: Chat, Screen Vision, Computer Control, AI Agents, Memory, Automation, Settings.
 - Sozlamalar `data/settings.json` ga saqlanadi (model, til, xavfsizlik bayroqlari).
-- Xabarlar chatda ko'rsatiladi; GUI bloklanmaydi.
-- 14 ta avtomatik test o'tadi.
+- Haqiqiy AI javoblari: OpenCode CLI orqali bepul model (API kalitsiz), worker threadda.
+- Model tanlash (header yoki Settings), imkoniyatlar ko'rsatkichi.
+- Xatolar chatda tushunarli ko'rsatiladi (model yo'q, timeout, CLI yo'q).
+- Javoblar markdown bilan chiqadi; GUI bloklanmaydi.
+- 36 ta avtomatik test o'tadi.
 
 ## Hali yo'q (keyingi bosqichlar)
 
-- AI javoblari (PHASE 2), suhbat tarixi bazasi (PHASE 3), ekran tahlili (PHASE 4),
+- Suhbat tarixi bazasi (PHASE 3), ekran tahlili (PHASE 4),
   sichqoncha/klaviatura boshqaruvi (PHASE 5), ovoz (PHASE 6), agentlar (PHASE 7).
+- Streaming javob (CLI hozircha bitta to'liq javob qaytaradi).
+
+## AI qanday ishlaydi
+
+`opencode run --format json --model <model> "<prompt>"` buyrug'i `subprocess` bilan,
+`shell=True`siz chaqiriladi. Javob `text` hodisalaridan yig'iladi. Suhbatning oxirgi
+20 xabari har so'rovda promptga qo'shiladi. AI bo'sh `data/workspace` papkasida
+ishlaydi — loyiha fayllariga tegmaydi.
+
+Tekshirilgan bepul modellar (2026-12-10):
+
+- `opencode/deepseek-v4.1-flash-free` — matn.
+- `opencode/nemotron-3.5-super-vl-free` — matn + rasm (`--file`).
 
 ## Ishga tushirish
 

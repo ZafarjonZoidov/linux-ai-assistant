@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from core.config import LANGUAGES, SUGGESTED_MODELS, Settings
+from core.model_manager import ModelManager
 
 
 class SettingsPage(QWidget):
@@ -28,10 +29,17 @@ class SettingsPage(QWidget):
 
     settings_saved = Signal(object)  # Settings
 
-    def __init__(self, settings: Settings, settings_path: str = "", parent=None) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        settings_path: str = "",
+        model_manager: ModelManager | None = None,
+        parent=None,
+    ) -> None:
         super().__init__(parent)
         self._settings = settings
         self._settings_path = settings_path
+        self._model_manager = model_manager or ModelManager()
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -107,7 +115,13 @@ class SettingsPage(QWidget):
         self.model_combo = QComboBox()
         self.model_combo.setEditable(True)
         self.model_combo.addItems(list(SUGGESTED_MODELS))
+        self.model_combo.currentTextChanged.connect(self._update_capability_hint)
         form.addRow("Model", self.model_combo)
+
+        self.capability_label = QLabel("")
+        self.capability_label.setObjectName("muted")
+        self.capability_label.setStyleSheet("font-size: 11px;")
+        form.addRow("Imkoniyatlar", self.capability_label)
 
         self.language_combo = QComboBox()
         for code, label in LANGUAGES.items():
@@ -167,6 +181,13 @@ class SettingsPage(QWidget):
         self.screenshot_check.setChecked(s.send_screenshot_to_ai)
         self.voice_check.setChecked(s.voice_enabled)
         self.status.setText("")
+        self._update_capability_hint(s.model)
+
+    def _update_capability_hint(self, model: str) -> None:
+        if not model.strip():
+            self.capability_label.setText("Model tanlanmagan.")
+            return
+        self.capability_label.setText(self._model_manager.describe(model))
 
     def collect(self) -> Settings:
         """Formadagi qiymatlardan yangi Settings yasaydi."""

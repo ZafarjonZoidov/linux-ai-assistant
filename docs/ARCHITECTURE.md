@@ -33,32 +33,42 @@ app.py                     kirish nuqtasi (QApplication, tema, MainWindow)
 └── storage/               (PHASE 3) database.py, conversation_store.py
 ```
 
-## Ma'lumot oqimi (rejalashtirilgan)
+## Ma'lumot oqimi (PHASE 2 da amalga oshirilgan)
 
 ```
 Foydalanuvchi matni
    → ChatWidget.message_submitted
-   → MainWindow (UI thread)
-   → QThread worker → core.ai_engine
-   → ProviderInterface (OpenCode CLI subprocess / Ollama)
-   → javob signal orqali UI threadga qaytadi
-   → ChatWidget.add_assistant_message
+   → MainWindow._on_message_submitted (UI thread, darhol user bubble)
+   → AiWorker (QThread) → AiEngine.complete
+   → OpenCodeProvider.complete
+   → subprocess: opencode run --format json --model ... "prompt"
+   → JSON-lines: type=text → javob
+   → succeeded/failed signal orqali UI threadga qaytadi
+   → ChatWidget.add_assistant_message (markdown)
 ```
 
-GUI thread **hech qachon** tarmoq/subprocess kutmaydi.
+GUI thread **hech qachon** tarmoq/subprocess kutmaydi. Bir vaqtda bitta worker.
 
-## Provayder abstraksiyasi (PHASE 2 uchun shartnoma)
+## Provayder interfeysi (amaldagi)
 
 ```python
-class ProviderInterface(Protocol):
+class ProviderInterface(ABC):
     name: str
+    streaming_supported: bool = False
     def is_available(self) -> bool: ...
-    def capabilities(self, model: str) -> ModelCapabilities: ...  # text, vision, tools
-    def complete(self, messages: list[Message], model: str) -> str: ...
-    def stream(self, messages: list[Message], model: str) -> Iterator[str]: ...
+    def list_models(self) -> list[str]: ...
+    def capabilities(self, model: str) -> ModelCapabilities: ...
+    def complete(self, messages: list[Message], model: str, timeout: float = 120.0) -> str: ...
 ```
 
-Model imkoniyatlari (vision/tools) **tekshirilmasa** `False` deb hisoblanadi.
+Xatolar `ProviderError` (foydalanuvchi matni + detail) bilan uzatiladi.
+Model imkoniyatlari (vision/tools/streaming) **tekshirilmasa** `False`.
+Hozircha `streaming` qo'llanmaydi — OpenCode CLI oqim chiqarmaydi.
+
+## Suhbat holati (PHASE 2)
+
+`MainWindow._history` — `Message` ro'yxati (xotirada). Har so'rovda oxirgi 20 tasi
+promptga qo'shiladi (stateless). PHASE 3 da bu ro'yxat SQLite dan tiklanadi.
 
 ## Xavfsizlik
 

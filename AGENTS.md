@@ -102,7 +102,7 @@ Hujjatga ko'r-ko'rona ishonilmaydi.
 
 ## 9. Joriy bosqich
 
-**PHASE 1 — Foundation (asosan tayyor).** Chat interfeysi, navigatsiya, sozlamalar,
-tema, testlar ishlaydi. AI hali ulanmagan. Keyingi vazifa: PHASE 2 —
-OpenCode CLI imkoniyatlarini tekshirish va provider interfeysini qurish.
-Batafsil: `docs/CURRENT_STATE.md`.
+**PHASE 2 — AI integratsiyasi (tayyor).** Chat haqiqiy bepul model bilan ishlaydi
+(OpenCode CLI, `--format json`, `QThread` worker). Imkoniyatlar faqat sinovdan
+o'tgan modellar uchun tasdiqlanadi. Keyingi vazifa: PHASE 3 — SQLite xotira va
+suhbat tarixi. Batafsil: `docs/CURRENT_STATE.md`.

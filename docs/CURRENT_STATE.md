@@ -1,6 +1,6 @@
 # CURRENT STATE — Linux AI Assistant
 
-> Oxirgi yangilanish: 2026-12-10 (PHASE 1 yakuni)
+> Oxirgi yangilanish: 2026-12-10 (PHASE 2 yakuni)
 > Bu fayl har sessiya oxirida yangilanadi. Keyingi sessiya shu yerdan davom etadi.
 
 ## 1. Loyiha haqida qisqacha
@@ -11,41 +11,41 @@ boshqaruvi, avtomatlashtirish, xotira. Bepul AI provayderlar ustuvor.
 
 ## 2. Joriy bosqich
 
-**PHASE 1 — Foundation: TAYYOR (asosan).**
-Poydevor arxitektura, dokumentatsiya tizimi va ishlaydigan interfeys mavjud.
-PHASE 2 (AI integratsiyasi) hali boshlanmagan.
+**PHASE 2 — AI integratsiyasi: TAYYOR.**
+Chatdagi xabarlarga haqiqiy AI modeli javob beradi (OpenCode CLI orqali, bepul model,
+API kalitsiz). Javob worker threadda olinadi — GUI muzlamaydi.
 
 ## 3. Bajarilgan ishlar
 
-- Muhit tekshirildi: Python 3.14.10, PySide6 6.12.1, `opencode` CLI, `xdotool`, `scrot`.
-- `AGENTS.md` yagona agent instruction fayli sifatida yaratildi.
-- Hujjatlar tizimi: `docs/ARCHITECTURE.md`, `DEVELOPMENT_LOG.md`, `ROADMAP.md`,
-  `CURRENT_STATE.md`.
-- `core/config.py`: `Settings` dataclass + `SettingsStore` (atomik JSON saqlash,
-  buzilgan faylga chidamli, noma'lum/noto'g'ri qiymatlarni tashlaydi).
-- `desktop/theme.py`: yagona qorong'i mavzu (palitra + QSS + combo o'q ikonkasi).
-- `desktop/sidebar.py`: 7 bo'limli navigatsiya, "Yangi suhbat", ulanish holati.
-- `desktop/chat_widget.py`: xabar bubble'lari, avtomatik kenglik, matn kiritish,
-  yuborish, ovoz/ekran tugmalari (PHASE izohi bilan).
-- `desktop/pages.py`: Screen Vision/Control/Agents/Memory/Automation uchun
-  rejalashtirilgan imkoniyatlarni ko'rsatuvchi sahifalar.
-- `desktop/settings_page.py`: model, til, xavfsizlik bayroqlari, saqlash/bekor qilish,
-  skroll, sozlamalar fayli yo'li.
-- `desktop/main_window.py`: sidebar + QStackedWidget, model tanlash, holat sinxronizatsiyasi.
-- `app.py`: xatolarni yashirmaydigan kirish nuqtasi.
-- Testlar: `tests/test_config.py`, `tests/test_ui_smoke.py` (offscreen).
+**PHASE 1 (2026-12-10):** poydevor arxitektura, tema, sidebar, chat, sozlamalar, testlar,
+hujjatlar, `AGENTS.md`.
+
+**PHASE 2 (2026-12-10):**
+- OpenCode CLI o'rganildi (v2.5.0): `opencode run`, `--format json`, `--model`, `--file`.
+- `core/provider_interface.py` — `Message`, `ModelCapabilities`, `ProviderError`,
+  `ProviderInterface` shartnomasi.
+- `core/opencode_provider.py` — JSON-lines chiqishini tahlil qiluvchi provayder;
+  timeout, CLI yo'qligi, model mavjud emasligi, bo'sh javob — hammasi `ProviderError`.
+- `core/model_manager.py` — model ro'yxati (`opencode models`), tekshirilgan
+  imkoniyatlar reyestri, zaxira ro'yxat.
+- `core/ai_engine.py` — suhbat tarixini tayyorlash (oxirgi 20 xabar), model tekshiruvi.
+- `desktop/ai_worker.py` — `QThread` asosidagi worker (`succeeded` / `failed` signallari).
+- Chat integratsiyasi: "AI javob bermoqda..." holati, xatoning chatda ko'rsatilishi,
+  sidebar/header ulanish holati, javoblar markdown bilan chiqadi.
+- Testlar: 36 ta (provider, engine, model manager, GUI integratsiyasi qo'shildi).
 
 ## 4. Hozir ustida ishlanayotgan narsa
 
-Hech narsa — PHASE 1 yakunlandi. Keyingi ish PHASE 2.
+Hech narsa — PHASE 2 yakunlandi. Keyingi ish PHASE 3 (SQLite xotira).
 
 ## 5. Hali amalga oshirilmagan
 
-- AI provayderi va real javoblar (PHASE 2).
-- SQLite xotira, suhbat tarixini tiklash (PHASE 3).
-- Skrinshot, OCR, vision model (PHASE 4). `tesseract` hali o'rnatilmagan.
+- Suhbat tarixini saqlash/tiklash, SQLite (PHASE 3).
+- Skrinshot, OCR, vision modelni UI dan ishlatish (PHASE 4). `tesseract` o'rnatilmagan.
 - Sichqoncha/klaviatura boshqaruvi va tasdiqlash oqimi (PHASE 5).
-- Ovoz (PHASE 6). Agentlar va avtomatlashtirish (PHASE 7).
+- Ovoz (PHASE 6). Agentlar/avtomatlashtirish (PHASE 7).
+- Streaming javob: CLI `run` bitta `text` hodisasi beradi — oqim yo'q.
+- Tools (fayl o'qish/yozish) imkoniyati tekshirilmagan va hozircha ishlatilmaydi.
 
 ## 6. Joriy loyiha tuzilishi
 
@@ -53,62 +53,80 @@ Hech narsa — PHASE 1 yakunlandi. Keyingi ish PHASE 2.
 app.py
 requirements.txt / requirements-dev.txt
 AGENTS.md / README.md / .gitignore
-core/config.py
-desktop/{theme,sidebar,chat_widget,pages,settings_page,main_window}.py
-desktop/assets/arrow_down.svg
-vision/ control/ voice/ storage/     (bo'sh paketlar — PHASE 3+)
-tests/{conftest,test_config,test_ui_smoke}.py
-data/                                 (git'ga kirmaydi)
-docs/{ARCHITECTURE,DEVELOPMENT_LOG,ROADMAP,CURRENT_STATE}.md
+core/
+  config.py            sozlamalar + yo'llar
+  provider_interface.py
+  opencode_provider.py
+  model_manager.py
+  ai_engine.py
+desktop/
+  main_window.py chat_widget.py sidebar.py settings_page.py pages.py
+  ai_worker.py theme.py assets/arrow_down.svg
+vision/ control/ voice/ storage/    (bo'sh paketlar — PHASE 3+)
+tests/ conftest.py fakes.py test_config.py test_ui_smoke.py
+       test_provider.py test_ai_engine.py test_ai_ui.py
+data/                                (git'ga kirmaydi; workspace/ — AI ish papkasi)
+docs/ ARCHITECTURE.md DEVELOPMENT_LOG.md ROADMAP.md CURRENT_STATE.md
 ```
 
 ## 7. Muhim texnik qarorlar
 
-1. **QSettings emas, JSON** — PHASE 1 da oddiy, o'qish oson fayl; PHASE 3 da SQLite.
-2. **`core/` Qt import qilmaydi** — mantiqni ekransiz test qilish uchun.
-3. **Sahifalar bir marta yaratiladi** va `QStackedWidget` ga qo'shiladi (qayta yaratish xatosi tuzatilgan).
-4. **Uzoq ishlar GUI threadda emas** — PHASE 2 dan `QThread` worker ishlatiladi.
-5. **Halol holat ko'rsatkichi** — model ishlamaguncha "AI ULANMAGAN" yoziladi.
-6. **Sahifa skrolli** — Settings kichik oynada ham to'liq ko'rinadi.
-7. **Model ro'yxati hali tasdiqlanmagan** — Settings sahifasida shu haqda ogohlantirish bor.
+1. **CLI integratsiyasi `subprocess` bilan**, `shell=True`siz; ish papkasi bo'sh
+   `data/workspace` — model loyiha fayllarini tasodifan o'zgartirmaydi.
+2. **`--format json`** ishlatiladi: `type=text` qatorlaridan javob yig'iladi.
+   Noma'lum model **exit 0** bilan xato berishi aniqlandi, shuning uchun faqat exit
+   code'ga ishonilmaydi — `error` hodisasi va matn ham tekshiriladi.
+3. **Stateless suhbat**: har so'rovda oxirgi 20 xabar bitta promptga yig'iladi
+   (OpenCode sessiyasiga bog'lanmaydi — oldindan aytish mumkin bo'lgan xatti-harakat).
+4. **Imkoniyatlar konservativ**: faqat sinovdan o'tgan model uchun `verified=True`.
+5. **Worker `QThread`** — GUI thread hech qachon subprocess kutmaydi.
+6. **Model ro'yxati va versiya** sidebar/headerda halol ko'rsatiladi.
 
-## 8. Ma'lum xatolar
+## 8. Tekshirilgan modellar (2026-12-10, opencode v2.5.0)
 
-Hozircha ma'lum xato yo'q. (Sessiya davomida topilgan va tuzatilgan xatolar
-`DEVELOPMENT_LOG.md` da.)
+| Model | Matn | Rasm | Natija |
+|---|---|---|---|
+| `opencode/deepseek-v4.1-flash-free` | ✓ | ✗ (tekshirilmagan) | javob ~0.5 s, cost 0 |
+| `opencode/nemotron-3.5-super-vl-free` | ✓ | ✓ (`--file` bilan "Red" dedi) | ishlaydi |
+| boshqa `opencode/*-free` | tekshirilmagan | tekshirilmagan | taxmin qilinmaydi |
 
-## 9. Oxirgi muvaffaqiyatli testlar
+## 9. Ma'lum xatolar
 
-- `python -m compileall app.py core desktop vision control voice storage tests` — OK.
-- `python -m pytest tests -q` — **14 passed**.
-- Dastur `DISPLAY=:0.0` da ochildi, oyna topildi (`xdotool search`), UI skrinshot orqali
-  vizual tekshirildi (chat, settings).
+Hozircha ma'lum xato yo'q.
 
-## 10. Aniq keyingi vazifa
+## 10. Oxirgi muvaffaqiyatli tekshiruvlar
 
-**PHASE 2 — OpenCode CLI integratsiyasini tekshirish:**
+- `python -m compileall app.py core desktop tests` — OK.
+- `python -m pytest tests -q` — **36 passed**.
+- Haqiqiy model bilan `AiEngine` sinovi: Linux haqida to'g'ri javob; noma'lum model
+  toza `ProviderError` berdi.
+- GUI ichida (QThread, offscreen) real model javobi: `history roles: ['user','assistant']`,
+  `connected: True`, markdown javob ko'rsatildi.
 
-1. `opencode --help`, `opencode run --help` va mavjud buyruqlarni o'rganish (taxmin qilmasdan).
-2. Bitta bepul model bilan `subprocess` orqali oddiy prompt yuborib, haqiqiy chiqish
-   formatini aniqlash (non-interactive rejim bormi, streaming bormi).
-3. `core/provider_interface.py` + `core/ai_engine.py` + `core/model_manager.py` yaratish.
-4. `QThread` worker orqali chatga real javob qo'shish va modelni Settings'dan tanlash.
-5. Xatolarni (model yo'q, tarmoq yo'q, timeout) chatda tushunarli ko'rsatish.
-6. Testlar yozish (provider mock bilan) va hujjatlarni yangilash.
+## 11. Aniq keyingi vazifa — PHASE 3 (Memory)
 
-## 11. Oxirgi o'zgargan fayllar
+1. `storage/database.py` — SQLite sxemasi (conversations, messages, settings/tasks),
+   `PRAGMA foreign_keys`, indekslar, sodda migratsiya versiyasi.
+2. `storage/conversation_store.py` — suhbat yaratish, xabar qo'shish, ro'yxat, o'chirish.
+3. `core/memory.py` — kontekstni bazadan yig'ish; `save_history` sozlamasiga rioya qilish.
+4. UI: Memory sahifasida suhbatlar ro'yxati, ochish va o'chirish; sidebar tarixi.
+5. Maxfiy ma'lumotni saqlamaslik: oddiy filtr + hujjat.
+6. Testlar (temp DB) va hujjatlarni yangilash.
 
-`app.py`, `core/config.py`, `desktop/*` (theme, sidebar, chat_widget, pages,
-settings_page, main_window), `desktop/assets/arrow_down.svg`, `tests/*`,
-`AGENTS.md`, `README.md`, `requirements*.txt`, `.gitignore`, `docs/*`.
+## 12. Oxirgi o'zgargan fayllar
 
-## 12. Ma'lum cheklovlar
+`core/provider_interface.py`, `core/opencode_provider.py`, `core/model_manager.py`,
+`core/ai_engine.py`, `desktop/ai_worker.py`, `desktop/main_window.py`,
+`desktop/settings_page.py`, `desktop/chat_widget.py`, `desktop/sidebar.py`,
+`core/config.py`, `tests/*`, `docs/*`, `README.md`, `AGENTS.md`.
 
-- AI javob bermaydi; chat faqat tushuntirish matni qaytaradi.
-- Suhbat tarixi saqlanmaydi (PHASE 3).
-- Ovoz va ekran tugmalari hozircha faqat izoh beradi.
-- `tesseract-ocr` tizimda yo'q (PHASE 4 da kerak bo'ladi).
-- UI faqat qorong'i mavzuda.
-- Interfeys matni to'liq tarjima qilinmagan: sahifa nomlari inglizcha ataladi
-  (Screen Vision, Settings), tavsiflar o'zbekcha.
-- Git hali sozlanmagan bo'lishi mumkin — `git status` bilan tekshiriladi.
+## 13. Ma'lum cheklovlar
+
+- Streaming yo'q — javob to'liq kelgach ko'rsatiladi (CLI cheklovi).
+- Vision model mavjud, lekin UI da skrinshot yuborish PHASE 4 da qo'shiladi.
+- Suhbat tarixi hozircha faqat xotirada; dastur yopilsa yo'qoladi.
+- `opencode` CLI bo'lmasa AI ishlamaydi (chatda aniq xato ko'rsatiladi).
+- Javoblar markdown sifatida ko'rsatiladi; juda katta kod bloklari uchun alohida
+  ko'rish oynasi yo'q.
+- Bir vaqtda faqat bitta AI so'rovi (worker band bo'lsa yangi xabar bloklanadi).
+- `tesseract-ocr` hali o'rnatilmagan.

@@ -72,3 +72,48 @@ Git yo'q, hujjat yo'q, test yo'q. `.venv` (Python 3.14.10) va PySide6 6.12.1 tay
 
 ### Keyingi qadam
 PHASE 2: OpenCode CLI imkoniyatlarini aniqlash va provider interfeysini qurish.
+
+## 2026-12-10 — Sessiya 2: PHASE 2 (AI integratsiyasi)
+
+### CLI tekshiruvi (taxmin emas, haqiqiy sinov)
+- `opencode v2.5.0`; `opencode run [--format json] [--model] [--file]` mavjud.
+- `opencode models` model ro'yxatini beradi (`opencode/*-free` modellar bor).
+- `run` natijasi JSON-lines: `step_start`, `text` (javob), `step_finish`.
+- Noma'lum model **exit 0** bilan `Error`/`provider.no-route` qaytaradi — muhim tuzoq.
+- `--file` bilan rasm yuborish ishladi: `nemotron-3.5-super-vl-free` qizil rasmni
+  "Red" deb aniqladi → vision imkoniyati tasdiqlandi.
+- Streaming bayrog'i yo'q → `streaming=False` deb yozildi.
+
+### Qo'shilgan modullar
+- `core/provider_interface.py`, `core/opencode_provider.py`, `core/model_manager.py`,
+  `core/ai_engine.py`, `desktop/ai_worker.py`.
+- Chat: worker orqali javob, "AI javob bermoqda..." holati, xatolarning chatda
+  ko'rsatilishi, markdown render, ulanish holati (header + sidebar).
+- Sozlamalarda model imkoniyatlari tavsifi (`describe`).
+- Testlar: +22 ta (provider 10, engine/model manager 8, GUI AI 5 — jami 36).
+
+### Topilgan va tuzatilgan xatolar
+1. **Eski UI testlari haqiqiy CLI ni chaqirib, QThread crashiga sabab bo'ldi.**
+   Sabab: `MainWindow` default `AiEngine` yaratadi. Tuzatish: `tests/fakes.py` va
+   `conftest.py` da `FakeEngine` beriladi, yopishdan oldin worker tugashi kutiladi.
+2. **Mavjud emas model `ProviderError` bermadi** (dastlabki qo'lda sinov exit 0 ni
+   ko'rsatdi). Tuzatish: `type=error` hodisasi, `Error:` satrlari va exit code birgalikda
+   tekshiriladi.
+3. **Sidebar model nomi kesilib qolardi.** Tuzatish: qisqa holat matni + tooltip.
+4. **Javob markdown belgilar bilan ko'rinardi** (`**matn**`). Tuzatish: assistant
+   bubble `Qt.MarkdownText` formatida.
+
+### Tekshiruv natijalari
+- `compileall` — OK.
+- `pytest -q` — **36 passed**.
+- Real model: "Linux nima?" → to'g'ri o'zbekcha javob.
+- Real GUI (offscreen, QThread): javob chatda, `connected=True`, tarix `user/assistant`.
+- Noma'lum model: chatda tushunarli xato, crash yo'q.
+
+### Qarorlar
+- OpenCode sessiyalari ishlatilmaydi; tarix har so'rovda promptga qo'shiladi (stateless).
+- Bir vaqtda bitta so'rov; worker band bo'lsa yangi xabar qabul qilinmaydi.
+- AI ish papkasi `data/workspace` — loyiha fayllari himoyalangan.
+
+### Keyingi qadam
+PHASE 3: SQLite asosidagi xotira va suhbat tarixi.

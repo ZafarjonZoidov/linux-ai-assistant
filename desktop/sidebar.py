@@ -11,6 +11,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from core.config import APP_VERSION, PHASE
+
 # (page_id, label) — page_id MainWindow dagi QStackedWidget bilan bog'langan.
 NAV_ITEMS: tuple[tuple[str, str], ...] = (
     ("chat", "💬  Chat"),
@@ -70,7 +72,7 @@ class Sidebar(QFrame):
         self.connection_label.setObjectName("statusWarn")
         layout.addWidget(self.connection_label)
 
-        version = QLabel("v0.1.0 · PHASE 1")
+        version = QLabel(f"v{APP_VERSION} · {PHASE.split(' — ')[0]}")
         version.setObjectName("muted")
         version.setStyleSheet("font-size: 10px; color: #6b7285;")
         layout.addWidget(version)
@@ -84,10 +86,12 @@ class Sidebar(QFrame):
     def set_connection_state(self, connected: bool, model: str = "") -> None:
         if connected:
             self.connection_label.setObjectName("statusOk")
-            self.connection_label.setText(f"●  AI ULANDI · {model}" if model else "●  AI ULANDI")
+            self.connection_label.setText("●  AI ULANDI")
+            self.connection_label.setToolTip(model)
         else:
             self.connection_label.setObjectName("statusWarn")
             self.connection_label.setText("●  AI ULANMAGAN")
+            self.connection_label.setToolTip("")
         # objectName o'zgarganda uslubni qayta qo'llash kerak
         self.connection_label.style().unpolish(self.connection_label)
         self.connection_label.style().polish(self.connection_label)
