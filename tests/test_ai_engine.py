@@ -27,7 +27,7 @@ class MockProvider(ProviderInterface):
     def capabilities(self, model: str) -> ModelCapabilities:
         return ModelCapabilities(text=True, verified=True)
 
-    def complete(self, messages, model, timeout=120.0):
+    def complete(self, messages, model, timeout=120.0, attachments=()):
         self.received = list(messages)
         self.model = model
         return self.reply

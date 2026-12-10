@@ -27,7 +27,7 @@ app.py                     kirish nuqtasi (QApplication, tema, MainWindow)
 │   ├── memory.py              (PHASE 3) kontekst boshqaruvi
 │   └── permissions.py         (PHASE 5) tasdiqlash siyosati
 │
-├── vision/                (PHASE 4) screenshot.py, screen_reader.py, ocr.py
+├── vision/                screenshot.py (Qt + scrot), ocr.py (tesseract subprocess)
 ├── control/               (PHASE 5) mouse.py, keyboard.py, window_manager.py, terminal.py
 ├── voice/                 (PHASE 6) speech_to_text.py, text_to_speech.py, voice_manager.py
 └── storage/               (PHASE 3) database.py, conversation_store.py
@@ -90,6 +90,25 @@ promptga qo'shiladi (stateless). PHASE 3 da bu ro'yxat SQLite dan tiklanadi.
     ochish rad etiladi.
 - Yozish qatlami `core/memory.py` orqali: sanitizatsiya, `save_history` hurmati.
 - Hozircha `tasks` jadvali yo'q — PHASE 7 da qo'shiladi.
+
+## Screen Vision oqimi
+
+```
+ScreenVisionPage
+  → capture_requested → MainWindow.capture_screen
+      → vision.screenshot (Qt grabWindow / scrot) → data/screenshots/*.png
+      → preview (masshtablangan QPixmap), hech qayerga yuborilmaydi
+  → ocr_requested → OcrWorker (QThread) → vision.ocr.extract_text
+      → tesseract subprocess; yo'q bo'lsa aniq apt yo'riqnomasi
+  → analyze_requested(path, question)
+      → ruxsat: settings.send_screenshot_to_ai
+      → tasdiq dialogi (fayl + model)
+      → AiWorker(attachments=[path]) → opencode run ... --file <path>
+      → javob vision sahifasida (markdown)
+```
+
+Vision modeli: joriy model vision bo'lmasa, tekshirilgan nemotron VL modeli
+ishlatiladi va bu tasdiq dialogida ko'rsatiladi. Bir vaqtda bitta vision so'rovi.
 
 ## Xotira oqimi
 

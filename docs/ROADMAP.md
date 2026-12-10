@@ -30,11 +30,12 @@ Belgilar: `[x]` bajarildi · `[~]` qisman · `[ ]` rejalashtirilgan
 - [x] `save_history` sozlamasiga rioya qilish
 - [ ] Suhbatni qidirish, nomini o'zgartirish, eksport (kelajakda)
 
-## PHASE 4 — Screen Vision
-- [ ] Skrinshot va oldindan ko'rish
-- [ ] OCR (`tesseract` o'rnatilishi kerak)
-- [ ] Vision model bilan tahlil (imkoniyat tekshirilgach)
-- [ ] Vizual yo'naltirish
+## PHASE 4 — Screen Vision — TAYYOR (annotatsiyadan tashqari)
+- [x] Skrinshot va oldindan ko'rish (Qt + scrot zaxira)
+- [x] OCR kodi (`tesseract` tizimda o'rnatilmagan; aniqlash va yo'riqnoma bor)
+- [x] Vision model bilan tahlil (tasdiq bilan, `--file`)
+- [ ] Vizual yo'naltirish (strelka/ramka annotatsiyasi)
+- [ ] Ekranning tanlangan sohasi yoki oynasi
 
 ## PHASE 5 — Computer Control
 - [ ] `xdotool` orqali sichqoncha/klaviatura

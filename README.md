@@ -1,7 +1,7 @@
 # Linux AI Assistant
 
 Kali Linux (XFCE, X11) uchun zamonaviy ish stoli AI yordamchisi. Loyiha bosqichma-bosqich
-qurilmoqda — hozir **PHASE 3 (xotira)** tayyor.
+qurilmoqda — hozir **PHASE 4 (ekran tahlili)** tayyor.
 
 ## Hozir ishlaydigan narsalar
 
@@ -14,14 +14,33 @@ qurilmoqda — hozir **PHASE 3 (xotira)** tayyor.
 - Suhbatlar SQLite bazasida saqlanadi (`data/assistant.db`), qayta ochilganda tiklanadi.
 - Memory sahifasida suhbatlarni ko'rish, ochish va o'chirish; sidebar'da oxirgi suhbatlar.
 - Parol/token/API kalitlar bazaga yozilmaydi (filtrlanadi); tarixni Settings'dan o'chirish mumkin.
+- Screen Vision: skrinshot + oldindan ko'rish, OCR (agar tesseract bo'lsa) va
+  vision modelga tasdiq bilan yuborish.
 - Javoblar markdown bilan chiqadi; GUI bloklanmaydi.
-- 55 ta avtomatik test o'tadi.
+- 72 ta avtomatik test o'tadi.
 
 ## Hali yo'q (keyingi bosqichlar)
 
-- Ekran tahlili (PHASE 4), sichqoncha/klaviatura boshqaruvi (PHASE 5), ovoz (PHASE 6),
-  agentlar (PHASE 7).
+- Sichqoncha/klaviatura boshqaruvi (PHASE 5), ovoz (PHASE 6), agentlar (PHASE 7).
 - Suhbatni qidirish, nomini o'zgartirish, eksport qilish.
+- Rasmga annotatsiya, ekran sohasini tanlash.
+
+## OCR (ixtiyoriy)
+
+Skrinshotdan matn ajratish uchun tizim paketi kerak:
+
+```bash
+sudo apt update
+sudo apt install tesseract-ocr tesseract-ocr-uzb tesseract-ocr-rus
+```
+
+O'rnatilmagan bo'lsa ilova ishlayveradi, OCR tugmasi holati va yo'riqnoma ko'rsatiladi.
+
+## Screen Vision xavfsizligi
+
+Skrinshot hech qachon avtomatik yuborilmaydi. Settings → «Skrinshotni AI ga yuborishga
+ruxsat» yoqilishi va har safar tasdiqlash dialogida ruxsat berilishi kerak; dialogda
+fayl nomi va model ko'rsatiladi.
 - Streaming javob (CLI hozircha bitta to'liq javob qaytaradi).
 
 ## AI qanday ishlaydi

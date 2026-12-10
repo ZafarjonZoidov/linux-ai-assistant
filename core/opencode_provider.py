@@ -80,23 +80,34 @@ class OpenCodeProvider(ProviderInterface):
         return self._models.capabilities(model)
 
     # --- So'rov ---------------------------------------------------------
-    def build_command(self, model: str, prompt: str) -> list[str]:
-        return [
+    def build_command(
+        self, model: str, prompt: str, attachments: Sequence[Path] = ()
+    ) -> list[str]:
+        args = [
             self._executable,
             "run",
             "--format",
             "json",
             "--model",
             model,
-            prompt,
         ]
+        for attachment in attachments:
+            args.extend(["--file", str(attachment)])
+        args.append(prompt)
+        return args
 
-    def complete(self, messages: list[Message], model: str, timeout: float = 120.0) -> str:
+    def complete(
+        self,
+        messages: list[Message],
+        model: str,
+        timeout: float = 120.0,
+        attachments: Sequence[Path] = (),
+    ) -> str:
         if not messages:
             raise ProviderError("Bo'sh so'rov yuborilmaydi.")
 
         prompt = self._to_prompt(messages)
-        args = self.build_command(model, prompt)
+        args = self.build_command(model, prompt, attachments)
         WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
 
         try:

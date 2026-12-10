@@ -10,7 +10,9 @@ Muhim qoida: model imkoniyati (vision, tools, streaming) TEKSHIRILMAGUNCHA
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 Role = Literal["user", "assistant", "system"]
@@ -67,8 +69,14 @@ class ProviderInterface(ABC):
         """Model imkoniyatlari (tekshirilmaganlari False)."""
 
     @abstractmethod
-    def complete(self, messages: list[Message], model: str, timeout: float = 120.0) -> str:
-        """Suhbat tarixidan matnli javob oladi.
+    def complete(
+        self,
+        messages: list[Message],
+        model: str,
+        timeout: float = 120.0,
+        attachments: Sequence[Path] = (),
+    ) -> str:
+        """Suhbat tarixidan javob oladi (ixtiyoriy fayl/rasm bilan).
 
         Xatoda `ProviderError` ko'taradi. Hech qachon bo'sh javob qaytarmaydi.
         """

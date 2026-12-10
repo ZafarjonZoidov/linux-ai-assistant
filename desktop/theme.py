@@ -67,6 +67,14 @@ QFrame#card {{
     border-radius: 12px;
 }}
 
+QLabel#preview {{
+    background: #0c0f16;
+    border: 1px dashed {BORDER};
+    border-radius: 12px;
+    color: {MUTED};
+    padding: 8px;
+}}
+
 QPushButton {{
     background: {ACCENT};
     color: white;

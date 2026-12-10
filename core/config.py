@@ -16,8 +16,8 @@ from typing import Any
 
 APP_NAME = "Linux AI Assistant"
 APP_SLUG = "linux-ai-assistant"
-APP_VERSION = "0.3.0"
-PHASE = "PHASE 3 — Memory"
+APP_VERSION = "0.4.0"
+PHASE = "PHASE 4 — Screen Vision"
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"

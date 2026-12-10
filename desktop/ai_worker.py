@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import traceback
 
+from pathlib import Path
+
 from PySide6.QtCore import QThread, Signal
 
 from core.ai_engine import AiEngine
@@ -18,15 +20,25 @@ class AiWorker(QThread):
     succeeded = Signal(str)
     failed = Signal(str)
 
-    def __init__(self, engine: AiEngine, messages: list[Message], model: str, parent=None) -> None:
+    def __init__(
+        self,
+        engine: AiEngine,
+        messages: list[Message],
+        model: str,
+        attachments: list[Path] | None = None,
+        parent=None,
+    ) -> None:
         super().__init__(parent)
         self._engine = engine
         self._messages = messages
         self._model = model
+        self._attachments = list(attachments or [])
 
     def run(self) -> None:
         try:
-            answer = self._engine.complete(self._messages, self._model)
+            answer = self._engine.complete(
+                self._messages, self._model, attachments=self._attachments
+            )
         except ProviderError as exc:
             self.failed.emit(exc.user_text())
         except Exception as exc:  # noqa: BLE001 — xato yashirilmaydi, terminalga to'liq iz

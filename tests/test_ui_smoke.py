@@ -80,11 +80,13 @@ def test_header_model_change_persists(qapp, tmp_path):
     win.close()
 
 
-def test_voice_and_screen_buttons_answer(window):
+def test_voice_button_answers_and_screen_opens_vision(window):
     before = window.chat._messages.count()
     window.chat.voice_button.click()
+    assert window.chat._messages.count() == before + 1
+
     window.chat.screen_button.click()
-    assert window.chat._messages.count() == before + 2
+    assert window.pages.currentWidget() is window._page_widgets["vision"]
 
 
 def test_chat_widget_clear_keeps_welcome(qapp):

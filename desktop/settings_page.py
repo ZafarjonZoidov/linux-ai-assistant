@@ -149,7 +149,9 @@ class SettingsPage(QWidget):
         self.history_check = QCheckBox("Suhbat tarixi saqlansin")
         form.addRow("", self.history_check)
 
-        self.screenshot_check = QCheckBox("Skrinshotni AI ga yuborishga ruxsat (PHASE 4)")
+        self.screenshot_check = QCheckBox(
+            "Skrinshotni AI ga yuborishga ruxsat (har safar tasdiq so'raladi)"
+        )
         form.addRow("", self.screenshot_check)
 
         self.voice_check = QCheckBox("Ovozli rejim yoqilsin (PHASE 6)")

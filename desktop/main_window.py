@@ -6,6 +6,8 @@ Suhbatlar SQLite da saqlanadi (PHASE 3) va Memory sahifasidan tiklanadi.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
@@ -21,20 +23,20 @@ from PySide6.QtWidgets import (
 from core.ai_engine import AiEngine
 from core.config import APP_NAME, APP_VERSION, SUGGESTED_MODELS, Settings, SettingsStore
 from core.memory import MemoryService
+from core.model_manager import VERIFIED_CAPABILITIES
 from core.provider_interface import Message
 from desktop.ai_worker import AiWorker
 from desktop.chat_widget import ChatWidget
 from desktop.memory_page import MemoryPage
-from desktop.pages import (
-    AgentsPage,
-    AutomationPage,
-    ControlPage,
-    ScreenVisionPage,
-)
+from desktop.ocr_worker import OcrWorker
+from desktop.pages import AgentsPage, AutomationPage, ControlPage
 from desktop.settings_page import SettingsPage
 from desktop.sidebar import Sidebar
+from desktop.vision_page import ScreenVisionPage
 from storage.conversation_store import ConversationStore
 from storage.database import Database
+from vision import ocr as ocr_module
+from vision.screenshot import ScreenCaptureError, capture_screen
 
 PAGE_TITLES: dict[str, tuple[str, str]] = {
     "chat": ("Your AI Assistant", "Linux uchun aqlli yordamchi"),
@@ -65,6 +67,8 @@ class MainWindow(QMainWindow):
         self._history: list[Message] = []
         self._conversation_id: str | None = None
         self._worker: AiWorker | None = None
+        self._vision_worker: AiWorker | None = None
+        self._ocr_worker: OcrWorker | None = None
         self._ai_connected = False
 
         self.setWindowTitle(f"{APP_NAME} {APP_VERSION}")
@@ -100,10 +104,16 @@ class MainWindow(QMainWindow):
         self.memory_page.delete_requested.connect(self.delete_conversation)
         self.memory_page.refresh_requested.connect(self.refresh_memory)
 
+        self.vision_page = ScreenVisionPage()
+        self.vision_page.capture_requested.connect(self.capture_screen)
+        self.vision_page.ocr_requested.connect(self.run_ocr)
+        self.vision_page.analyze_requested.connect(self.analyze_screenshot)
+        self.vision_page.set_ocr_available(ocr_module.is_available(), ocr_module.INSTALL_HINT)
+
         # Sahifalar faqat bir marta yaratiladi va QStackedWidget ga qo'shiladi.
         self._page_widgets: dict[str, QWidget] = {
             "chat": self.chat_page,
-            "vision": ScreenVisionPage(),
+            "vision": self.vision_page,
             "control": ControlPage(),
             "agents": AgentsPage(),
             "memory": self.memory_page,
@@ -178,6 +188,10 @@ class MainWindow(QMainWindow):
             self.settings_page.set_settings(self.settings)
         elif page_id == "memory":
             self.refresh_memory()
+        elif page_id == "vision":
+            self.vision_page.set_ocr_available(
+                ocr_module.is_available(), ocr_module.INSTALL_HINT
+            )
 
     # --- Chat va AI -----------------------------------------------------
     def _on_message_submitted(self, text: str) -> None:
@@ -199,7 +213,9 @@ class MainWindow(QMainWindow):
         self.chat.set_busy(True)
         self._set_ai_status("●  AI javob bermoqda...", ok=True)
 
-        self._worker = AiWorker(self.ai_engine, messages, self.settings.model, self)
+        self._worker = AiWorker(
+            self.ai_engine, messages, self.settings.model, parent=self
+        )
         self._worker.succeeded.connect(self._on_ai_success)
         self._worker.failed.connect(self._on_ai_failure)
         self._worker.finished.connect(self._on_ai_finished)
@@ -232,9 +248,118 @@ class MainWindow(QMainWindow):
         )
 
     def _on_screen_requested(self) -> None:
-        self.chat.add_assistant_message(
-            "Ekran tahlili PHASE 4 da qo'shiladi. Hozircha skrinshot yuborilmaydi."
+        self.show_page("vision")
+
+    # --- Screen Vision ---------------------------------------------------
+    def capture_screen(self) -> None:
+        """Skrinshot oladi va oldindan ko'rsatadi. AI ga yubormaydi."""
+        try:
+            screenshot = capture_screen()
+        except ScreenCaptureError as exc:
+            self.vision_page.show_error(exc.user_text())
+            return
+        self.vision_page.set_screenshot(screenshot.path, screenshot.width, screenshot.height)
+
+    def run_ocr(self, path: str) -> None:
+        if not ocr_module.is_available():
+            self.vision_page.show_error(ocr_module.INSTALL_HINT)
+            return
+        if self._ocr_worker is not None and self._ocr_worker.isRunning():
+            return
+        self.vision_page.set_busy(True)
+        self._ocr_worker = OcrWorker(Path(path), self)
+        self._ocr_worker.succeeded.connect(self._on_ocr_success)
+        self._ocr_worker.failed.connect(self._on_ocr_failure)
+        self._ocr_worker.finished.connect(self._on_ocr_finished)
+        self._ocr_worker.start()
+
+    def _on_ocr_success(self, text: str) -> None:
+        self.vision_page.set_ocr_text(text)
+
+    def _on_ocr_failure(self, message: str) -> None:
+        self.vision_page.show_error(message)
+
+    def _on_ocr_finished(self) -> None:
+        self.vision_page.set_busy(False)
+        if self._ocr_worker is not None:
+            self._ocr_worker.deleteLater()
+            self._ocr_worker = None
+
+    def _vision_model(self) -> str | None:
+        if self.ai_engine.model_manager.capabilities(self.settings.model).vision:
+            return self.settings.model
+        for model, caps in VERIFIED_CAPABILITIES.items():
+            if caps.vision:
+                return model
+        return None
+
+    def analyze_screenshot(self, path: str, question: str, confirm: bool = True) -> None:
+        """Skrinshotni tasdiqlangandan keyin vision modelga yuboradi."""
+        if not self.settings.send_screenshot_to_ai:
+            QMessageBox.information(
+                self,
+                "Ruxsat kerak",
+                "Skrinshotni AI ga yuborish o'chirilgan.\n\n"
+                "Settings → «Skrinshotni AI ga yuborishga ruxsat» ni yoqing.",
+            )
+            return
+
+        image_path = Path(path)
+        if not image_path.exists():
+            self.vision_page.show_error(f"Skrinshot topilmadi: {image_path}")
+            return
+
+        model = self._vision_model()
+        if model is None:
+            self.vision_page.show_error(
+                "Vision qobiliyatli model topilmadi. Settings da "
+                "`opencode/nemotron-3.5-super-vl-free` ni tanlang."
+            )
+            return
+
+        if confirm:
+            answer = QMessageBox.question(
+                self,
+                "Rasmni yuborish",
+                "Quyidagi skrinshot AI modelga yuboriladi:\n\n"
+                f"Fayl: {image_path.name}\nModel: {model}\n\n"
+                "Rasmda maxfiy ma'lumot bo'lsa, bekor qiling. Davom etasizmi?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+
+        if self._vision_worker is not None and self._vision_worker.isRunning():
+            return
+
+        prompt = question or "Ekranda nima ko'rinmoqda? Qisqa va aniq tushuntir."
+        self.vision_page.set_busy(True)
+        self._vision_worker = AiWorker(
+            self.ai_engine,
+            [Message("user", prompt)],
+            model,
+            attachments=[image_path],
+            parent=self,
         )
+        self._vision_worker.succeeded.connect(self._on_vision_success)
+        self._vision_worker.failed.connect(self._on_vision_failure)
+        self._vision_worker.finished.connect(self._on_vision_finished)
+        self._vision_worker.start()
+
+    def _on_vision_success(self, answer: str) -> None:
+        self.vision_page.show_result(answer)
+        self._ai_connected = True
+        self._sync_connection_state()
+
+    def _on_vision_failure(self, message: str) -> None:
+        self.vision_page.show_error(message)
+
+    def _on_vision_finished(self) -> None:
+        self.vision_page.set_busy(False)
+        if self._vision_worker is not None:
+            self._vision_worker.deleteLater()
+            self._vision_worker = None
 
     def new_conversation(self) -> None:
         if self._worker is not None and self._worker.isRunning():

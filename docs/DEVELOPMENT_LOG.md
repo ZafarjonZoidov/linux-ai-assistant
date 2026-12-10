@@ -156,3 +156,46 @@ PHASE 3: SQLite asosidagi xotira va suhbat tarixi.
 
 ### Keyingi qadam
 PHASE 4: skrinshot, OCR va vision model integratsiyasi.
+
+## 2026-12-10 — Sessiya 4: PHASE 4 (Screen Vision)
+
+### Muhit tekshiruvi
+- Qt `QScreen.grabWindow(0)` X11 da ishlaydi: 1920×1080.
+- `scrot` mavjud (zaxira usul).
+- `tesseract` **o'rnatilmagan**; apt'da 5.5.4 mavjud. O'rnatish sudo talab qiladi,
+  shuning uchun avtomatik o'rnatilmadi — kod aniqlab, aniq `apt install` yo'riqnomasini beradi.
+
+### Qo'shilgan modullar
+- `vision/screenshot.py` — Qt skrinshot + scrot fallback, `ScreenCaptureError`.
+- `vision/ocr.py` — tesseract aniqlash, `--list-langs`, til tanlash, matn ajratish.
+- `desktop/ocr_worker.py` — OCR uchun QThread.
+- `desktop/vision_page.py` — preview, savol, OCR chiqishi, AI natijasi.
+- Provayder/engine/worker: `attachments` (rasm) qo'llab-quvvatlashi.
+- MainWindow: capture, OCR, tasdiqli vision so'rovi, model tanlash, ruxsat tekshiruvi.
+- Chatdagi 🖥 tugmasi endi Screen Vision sahifasini ochadi.
+
+### Topilgan va tuzatilgan xatolar
+1. **`AiWorker(..., self)` parent o'rniga `attachments` bo'lib tushdi.**
+   Sabab: yangi parametr pozitsiyasi. Tuzatish: `parent=self` kalit so'zi.
+   Bu chat javoblari yo'qolishiga sabab bo'lgan (testlar aniqladi).
+2. **`ScreenCaptureError.user_text()` yo'q edi.** Qo'shildi.
+3. **Vision sahifasida info matni "Bajarilmoqda..." bo'lib qolardi.**
+   Tuzatish: `_info_text` saqlanadi va busy tugagach tiklanadi.
+4. **Vision muvaffaqiyatidan keyin sidebar "AI ULANMAGAN" bo'lib qolardi.**
+   Tuzatish: `_on_vision_success` da ulanish holati yangilanadi.
+5. **Eski testlar yangi xatti-harakatga mos emas edi** (screen tugmasi sahifa ochadi).
+   Testlar aniqlashtirildi, xatti-harakat o'zgartirilmadi.
+
+### Tekshiruv natijalari
+- `compileall` — OK.
+- `pytest -q` — **72 passed**.
+- Haqiqiy ekran sinovi: skrinshot 1920×1080 → nemotron vision modeli
+  "Linux AI Assistant, Google Chrome, terminal, XFCE ish stoli" deb aniqladi.
+- OCR: tesseract yo'qligi UI da ko'rsatiladi (mock testlar bilan mantiq tekshirilgan).
+
+### Xavfsizlik
+- Skrinshot avtomatik yuborilmaydi: `send_screenshot_to_ai` + har safar tasdiq.
+- Tasdiq dialogida fayl nomi va model aniq ko'rsatiladi, bekor qilish mumkin.
+
+### Keyingi qadam
+PHASE 5: xavfsiz kompyuter boshqaruvi (xdotool, tasdiqlash tizimi).

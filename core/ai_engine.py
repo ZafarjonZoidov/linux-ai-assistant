@@ -6,6 +6,9 @@ UI bu qatlamni bilmaydi; `AiEngine` ni test qilish uchun istalgan provayder
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from pathlib import Path
+
 from core.model_manager import ModelManager
 from core.opencode_provider import OpenCodeProvider
 from core.provider_interface import Message, ProviderError, ProviderInterface
@@ -40,14 +43,21 @@ class AiEngine:
             raise ProviderError("Yuboriladigan xabar bo'sh.")
         return cleaned[-self.history_limit :]
 
-    def complete(self, messages: list[Message], model: str) -> str:
+    def complete(
+        self,
+        messages: list[Message],
+        model: str,
+        attachments: Sequence[Path] = (),
+    ) -> str:
         if not model.strip():
             raise ProviderError(
                 "Model tanlanmagan.",
                 "Settings bo'limida modelni tanlang yoki nomini yozing.",
             )
         prepared = self.prepare_messages(messages)
-        return self.provider.complete(prepared, model, timeout=self.timeout)
+        return self.provider.complete(
+            prepared, model, timeout=self.timeout, attachments=attachments
+        )
 
     def describe_model(self, model: str) -> str:
         return self.model_manager.describe(model)

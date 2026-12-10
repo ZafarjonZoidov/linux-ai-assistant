@@ -37,10 +37,11 @@ class FakeEngine:
     def availability_error(self) -> str | None:
         return self.unavailable
 
-    def complete(self, messages, model: str) -> str:
+    def complete(self, messages, model: str, attachments=()) -> str:
         if self.delay:
             time.sleep(self.delay)
         self.calls.append((list(messages), model))
+        self.last_attachments = list(attachments)
         if self.error:
             raise ProviderError(self.error)
         return self.reply
