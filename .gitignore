@@ -16,6 +16,24 @@ data/*
 .env
 .env.*
 
+# Maxfiy fayllar — hech qachon commit qilinmaydi
+token*.txt
+githubtoken*
+*.pem
+*.key
+*.p12
+id_rsa
+id_ed25519
+credentials.json
+secrets.json
+
+# Baza zaxiralari
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
 # Editor / OS
 .vscode/
 .idea/

@@ -199,3 +199,13 @@ PHASE 4: skrinshot, OCR va vision model integratsiyasi.
 
 ### Keyingi qadam
 PHASE 5: xavfsiz kompyuter boshqaruvi (xdotool, tasdiqlash tizimi).
+
+## 2026-12-10 — Sessiya 5: Git repozitoriy va PHASE 5 ga tayyorgarlik
+
+- Git repozitoriy tekshirildi: mavjud, 4 ta bosqich commit qilingan.
+- `.gitignore` kuchaytirildi: token fayllari, `*.pem`, `*.key`, `id_rsa`, `.env`,
+  baza fayllari (`*.db`, `*.sqlite`) endi istisno qilinadi.
+- Remote sozlandi: `https://github.com/ZafarjonZoidov/linux-ai-assistant.git`
+  (autentifikatsiya token fayldan `GIT_ASKPASS` orqali, tokenni kodda saqlamasdan).
+- Branch `master` → `main` ga o'zgartirildi va `origin/main` ga push qilindi.
+- AGENTS.md ga Git qoidalari va «davom et → PHASE 5» qoidasi qo'shildi.

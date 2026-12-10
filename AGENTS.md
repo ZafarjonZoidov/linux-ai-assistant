@@ -87,6 +87,16 @@ ERROR REPORT
 Foydalanuvchi ChatGPT'dan olgan tuzatish promptini yuborsa: fayllarni o'qib, sababni
 tekshirib, faqat kerakli joyni o'zgartirish; ishlaydigan kodni ko'r-ko'rona almashtirmaslik.
 
+## 7a. Git qoidalari
+
+- Repozitoriy: `https://github.com/ZafarjonZoidov/linux-ai-assistant.git` (branch `main`).
+- Har muhim bosqich (PHASE) yakunida **commit** qilinadi, xabar qisqa va aniq bo'ladi.
+- Katta o'zgarishdan oldin `git status` tekshiriladi; ishlaydigan kod saqlanadi.
+- **Hech qachon** token, API kalit, parol, `.env`, baza fayli yoki shaxsiy ma'lumot
+  commit qilinmaydi. `.gitignore` maxfiy fayllarni qamrab oladi.
+- Push faqat foydalanuvchi ruxsat berganda. Token fayldan `GIT_ASKPASS` orqali
+  o'qiladi va hech qachon terminalga, kodga yoki `git remote` URL ga yozilmaydi.
+
 ## 8. Hujjatlar va sessiya davomiyligi
 
 Har muhim o'zgarishdan keyin yangilanadi:
@@ -106,6 +116,8 @@ Hujjatga ko'r-ko'rona ishonilmaydi.
 mavjud bo'lsa) va tasdiq bilan vision modelga yuborish ishlaydi. Keyingi vazifa:
 PHASE 5 — xavfsiz kompyuter boshqaruvi (`xdotool`, tasdiqlash tizimi).
 Batafsil: `docs/CURRENT_STATE.md`.
+
+Foydalanuvchi «davom et» desa — PHASE 5 dan davom etiladi (qaytadan boshlanmaydi).
 
 Ma'lumotlar: `data/assistant.db` — hech qachon git'ga qo'shilmaydi va commit
 qilinmaydi. Maxfiy ma'lumot (parol, token) bazaga ham yozilmaydi.
